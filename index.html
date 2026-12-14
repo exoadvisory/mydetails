@@ -188,7 +188,7 @@ function open_() {
 /* ---------- helpers ---------- */
 function addrLine(a) {
   if (!a) return "";
-  const line = [a.block, a.street, a.unit].map(x => String(x || "").trim()).filter(Boolean).join(" ");
+  const line = [a.block, a.street, a.building, a.unit].map(x => String(x || "").trim()).filter(Boolean).join(" ");
   return a.postal ? (line ? line + " " : "") + "Singapore " + a.postal : line;
 }
 function shown(k) {
@@ -198,12 +198,12 @@ function shown(k) {
 }
 function pendingOf(field) { return (S.d.pending || []).filter(p => p.field === field || (field === "Residential address" && p.key === "addr")).pop(); }
 const addrKey = s => String(s || "").toLowerCase().replace(/\b(apt|blk|block|singapore)\b/g, " ").replace(/\bs(?=\s*\(?\d{6})/g, " ").split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
-const partsSame = (a, b) => ["block", "street", "unit", "postal"].every(k => String(a[k] || "").trim().toLowerCase() === String(b[k] || "").trim().toLowerCase());
+const partsSame = (a, b) => ["block", "street", "building", "unit", "postal"].every(k => String(a[k] || "").trim().toLowerCase() === String(b[k] || "").trim().toLowerCase());
 // a real change of address (needs the finexis form), not just splitting the same address into parts
 function addrMoved(a) { const d = S.d.data.addr; return addrKey(addrLine(a)) !== addrKey(d.split ? d.full : addrLine(d)); }
 function partsHtml(a) {
   return `<div class="parts"><span>Block / house no.</span><b>${esc(a.block || "–")}</b><span>Street</span><b>${esc(a.street || "–")}</b>
-    <span>Unit</span><b>${esc(a.unit || "–")}</b><span>Postal code</span><b>${esc(a.postal || "–")}</b></div>`;
+    ${a.building ? `<span>Building</span><b>${esc(a.building)}</b>` : ""}<span>Unit</span><b>${esc(a.unit || "–")}</b><span>Postal code</span><b>${esc(a.postal || "–")}</b></div>`;
 }
 function foodText(f) {
   const parts = ["Halal", "Vegetarian", "Vegan", "No preference"].filter(k => f.picks.indexOf(k) >= 0);
@@ -265,6 +265,7 @@ function editor(k) {
       <div class="pair"><div><label>Block / house no.</label><input type="text" id="e_block" value="${esc(a.block)}" autocomplete="off"></div>
       <div><label>Unit (if any)</label><input type="text" id="e_unit" value="${esc(a.unit)}" placeholder="#12-34" autocomplete="off"></div></div>
       <label>Street</label><input type="text" id="e_street" value="${esc(a.street)}" autocomplete="off">
+      <label>Building / condo name (optional)</label><input type="text" id="e_building" value="${esc(a.building || "")}" placeholder="e.g. Parc Central Residences" maxlength="80" autocomplete="off">
       <label>Postal code</label><input type="tel" inputmode="numeric" maxlength="6" id="e_postal" value="${esc(a.postal)}" autocomplete="off">
       <div class="err" id="e_err"></div>
       <div class="acts"><button class="cancel" data-cancel="addr">Cancel</button><button class="save" data-save="addr">Done</button></div></div>`;
@@ -336,7 +337,7 @@ function wire() {
 function saveField(k) {
   const err = $("e_err"), d = S.d.data;
   if (k === "addr") {
-    const a = { block: $("e_block").value.trim(), street: $("e_street").value.trim(), unit: $("e_unit").value.trim(), postal: $("e_postal").value.trim() };
+    const a = { block: $("e_block").value.trim(), street: $("e_street").value.trim(), building: $("e_building").value.trim(), unit: $("e_unit").value.trim(), postal: $("e_postal").value.trim() };
     if (!a.block || !a.street) { err.textContent = "Please fill in block/house no. and street."; return; }
     if (!RX.postal.test(a.postal)) { err.textContent = "Postal code must be 6 digits."; $("e_postal").classList.add("bad"); return; }
     if (partsSame(a, d.addr)) delete S.changes.addr; else S.changes.addr = a;
@@ -395,7 +396,7 @@ function submit() {
       $("e_err").textContent = "Please complete your address (block / house no., street and 6-digit postal code), then tap Done.";
       $("e_err").scrollIntoView({ block: "center" }); return;
     }
-    body.changes.addr = { block: da.block, street: da.street, unit: da.unit, postal: da.postal };
+    body.changes.addr = { block: da.block, street: da.street, building: da.building || "", unit: da.unit, postal: da.postal };
   }
   if (S.foodDirty) {
     const f = S.food;
