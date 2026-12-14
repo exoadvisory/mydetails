@@ -179,7 +179,7 @@ function open_() {
       if (r.error === "no_access") return r.access === "not_set_up" ? notReady(r.email) : notListed(r.email);
       throw new Error(r.error);
     }
-    S.d = r; S.edit = {}; S.changes = {}; S.bd = null; S.lic = { nameMarital: false, done: false };
+    S.d = r; S.edit = {}; S.changes = {}; S.bd = null; S.lic = { nameMarital: false, done: false }; S.licOpen = false;
     S.food = JSON.parse(JSON.stringify(r.data.food)); S.foodDirty = false;
     render();
   }).catch(() => offline(open_));
@@ -297,6 +297,8 @@ function licCard() {
     return `<div class="chg"><div class="body"><b>Change of ${FIELDS[k].label.toLowerCase()}</b>${esc(v)}</div><button class="copy" data-copy="${esc(v)}">Copy</button></div>`;
   }).join("");
   const anyForm = need.length || S.lic.nameMarital;
+  // nothing to report: just a quiet link (the yellow box only appears when finexis needs to know)
+  if (!anyForm && !S.licOpen) return `<p class="muted center" style="margin:4px 0 2px">Changed your name or marital status? <button class="link" id="licOpen">Tap here</button></p>`;
   return `<div class="card lic"><h2>⚠️ finexis licensing</h2>
     <p><b>Important:</b> Updating your details here does <b>not</b> update finexis. You must notify finexis of any change to your particulars (e.g. contact number, residential address, personal email, name, marital status) <b>within 7 calendar days</b>. Please submit one Change of Particulars form for each change.</p>
     ${need.length ? `<label class="tick"><input type="checkbox" checked disabled><span>I need to update finexis licensing on the change of <b>${need.map(k => FIELDS[k].label.toLowerCase()).join(", ")}</b></span></label>${list}` : ""}
@@ -322,6 +324,7 @@ function wire() {
   document.querySelectorAll("[data-cancel]").forEach(b => b.onclick = () => { S.edit[b.dataset.cancel] = false; render(); });
   document.querySelectorAll("[data-save]").forEach(b => b.onclick = () => saveField(b.dataset.save));
   document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy(b.dataset.copy));
+  const lo = $("licOpen"); if (lo) lo.onclick = () => { S.licOpen = true; render(); const c = document.querySelector(".lic"); if (c) c.scrollIntoView({ block: "center" }); };
   const nm = $("licNM"); if (nm) nm.onchange = () => { S.lic.nameMarital = nm.checked; render(); };
   const dn = $("licDone"); if (dn) dn.onchange = () => { S.lic.done = dn.checked; };
   const bi = $("bdIn"); if (bi) bi.onchange = () => { S.bd.iso = bi.value; };
