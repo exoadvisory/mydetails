@@ -200,7 +200,12 @@ function pendingOf(field) { return (S.d.pending || []).filter(p => p.field === f
 const addrKey = s => String(s || "").toLowerCase().replace(/\b(apt|blk|block|singapore)\b/g, " ").replace(/\bs(?=\s*\(?\d{6})/g, " ").split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
 const partsSame = (a, b) => ["block", "street", "building", "unit", "postal"].every(k => String(a[k] || "").trim().toLowerCase() === String(b[k] || "").trim().toLowerCase());
 // a real change of address (needs the finexis form), not just splitting the same address into parts
-function addrMoved(a) { const d = S.d.data.addr; return addrKey(addrLine(a)) !== addrKey(d.split ? d.full : addrLine(d)); }
+// not a move: only the building / condo name changed, or the same words re-arranged between fields
+function addrMoved(a) {
+  const d = S.d.data.addr, core = x => addrLine({ block: x.block, street: x.street, unit: x.unit, postal: x.postal });
+  if (addrKey(addrLine(a)) === addrKey(d.split ? d.full : addrLine(d))) return false;
+  return addrKey(core(a)) !== addrKey(core(d));
+}
 function partsHtml(a) {
   return `<div class="parts"><span>Block / house no.</span><b>${esc(a.block || "–")}</b><span>Street</span><b>${esc(a.street || "–")}</b>
     ${a.building ? `<span>Building</span><b>${esc(a.building)}</b>` : ""}<span>Unit</span><b>${esc(a.unit || "–")}</b><span>Postal code</span><b>${esc(a.postal || "–")}</b></div>`;
@@ -244,7 +249,7 @@ function detailsCard() {
     const f = FIELDS[k], p = pendingOf(f.label), c = S.changes[k];
     const cur = shown(k);
     let val = c ? (k === "addr" ? addrLine(c) : c) : cur;
-    let tag = c ? `<span class="tag new">${k === "addr" && !addrMoved(c) ? "Split updated · will be submitted" : "New · will be submitted"}</span>` : (p ? `<span class="tag pend">Pending review: ${esc(p.value)}</span>` : "");
+    let tag = c ? `<span class="tag new">${k === "addr" && !addrMoved(c) ? "Updated · no finexis form needed" : "New · will be submitted"}</span>` : (p ? `<span class="tag pend">Pending review: ${esc(p.value)}</span>` : "");
     if (k === "addr" && !c && !p && S.d.data.addr.split) tag = `<span class="tag pend">Please check how we split your address. Tap Edit to fix any part.</span>`;
     const ed = S.edit[k] ? editor(k) : "";
     const shownVal = k === "addr" && !S.edit[k] && (c || addrLine(S.d.data.addr)) ? partsHtml(c || S.d.data.addr) : `<div class="val ${val ? "" : "empty"}">${esc(val || "Not on record")}</div>`;
