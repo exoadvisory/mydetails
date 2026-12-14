@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="robots" content="noindex">
+<title>EXO · My Details</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3a5f'/%3E%3Ccircle cx='32' cy='24' r='10' fill='%23fff'/%3E%3Cpath d='M14 52c2-10 9-15 18-15s16 5 18 15' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--navy:#1f3a5f;--ink:#1c2430;--mute:#6b7685;--line:#e3e8ee;--bg:#f4f6f9;--ok:#1d8a5a;--warn:#b26a00;--warnbg:#fff6e5;--err:#c0392b;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-text-size-adjust:100%}
+header{background:var(--navy);color:#fff;padding:22px 20px 26px;padding-top:max(22px,env(safe-area-inset-top))}
+header .brand{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+header h1{margin:6px 0 0;font-size:24px;font-weight:700}
+header p{margin:4px 0 0;opacity:.85;font-size:14px}
+main{max-width:560px;margin:-12px auto 40px;padding:0 14px}
+.card{background:#fff;border-radius:var(--r);box-shadow:0 1px 3px rgba(20,30,50,.08);padding:18px;margin:0 0 14px}
+.card h2{font-size:17px;margin:0 0 10px}
+.card h2 small{font-weight:400;color:var(--mute);font-size:13px}
+.center{text-align:center}
+.muted{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .lbl{font-size:13px;color:var(--mute)}
+.row .val{font-weight:600;word-break:break-word}
+.parts{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin-top:2px}
+.parts span{font-size:13px;color:var(--mute)}.parts b{font-weight:600;word-break:break-word}
+.row .val.empty{font-weight:400;color:var(--mute);font-style:italic}
+.row .body{flex:1;min-width:0}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 8px;margin-top:4px}
+.tag.pend{background:var(--warnbg);color:var(--warn)}
+.tag.new{background:#e7f5ee;color:var(--ok)}
+.tag.lock{background:#eef1f5;color:var(--mute)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+.edit{background:#eef2f7;color:var(--navy);padding:6px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.btn{display:block;width:100%;padding:14px;font-size:16px;font-weight:700;background:var(--navy);color:#fff;margin-top:10px}
+.btn.ok{background:var(--ok)}
+.btn.ghost{background:#eef2f7;color:var(--navy)}
+.btn:disabled{opacity:.45;cursor:default}
+.pair{display:flex;gap:10px}.pair>*{flex:1}
+input[type=text],input[type=tel],input[type=email],input[type=date]{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);margin-top:4px}
+input:focus{outline:none;border-color:var(--navy)}
+input.bad{border-color:var(--err)}
+.err{color:var(--err);font-size:13px;margin-top:4px}
+.ed{margin-top:8px}
+.ed label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+.ed .acts{display:flex;gap:8px;margin-top:10px}
+.ed .acts button{flex:1;padding:10px;font-weight:600}
+.ed .acts .save{background:var(--navy);color:#fff}
+.ed .acts .cancel{background:#eef2f7;color:var(--navy)}
+details.food summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.food summary::-webkit-details-marker{display:none}
+details.food summary::after{content:"＋";color:var(--navy);font-weight:700}
+details.food[open] summary::after{content:"－"}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.opt:first-of-type{border-top:0}
+.opt input[type=checkbox]{width:22px;height:22px;margin:1px 0 0;accent-color:var(--navy);flex:none}
+.opt .t{font-weight:600}.opt .n{font-size:13px;color:var(--mute)}
+.opt input[type=text]{margin-top:6px}
+.lic{border:1.5px solid #f0c36d;background:var(--warnbg)}
+.lic p{margin:0 0 10px;font-size:14px}
+.chg{background:#fff;border-radius:10px;padding:10px 12px;margin:8px 0;display:flex;gap:10px;align-items:center}
+.chg .body{flex:1;min-width:0;font-size:14px}.chg b{display:block}
+.copy{background:#eef2f7;color:var(--navy);padding:6px 10px;font-size:13px;font-weight:700}
+.tick{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;font-size:14px}
+.tick input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--navy);flex:none}
+a.form{display:block;text-align:center;background:#fff;border:1.5px solid var(--navy);color:var(--navy);font-weight:700;text-decoration:none;padding:12px;border-radius:10px;margin-top:10px}
+.who{font-size:13px;color:var(--mute);margin-top:10px;word-break:break-all}
+.link{background:none;color:var(--navy);text-decoration:underline;padding:0;font-size:14px}
+.foot{font-size:12.5px;color:var(--mute);text-align:center;margin:18px 8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c2430;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;z-index:9}
+#gbtn{display:flex;justify-content:center;margin:14px 0 4px;min-height:44px}
+.done-list{margin:6px 0 0;padding-left:18px;font-size:14px}
+.spin{display:inline-block;width:18px;height:18px;border:2.5px solid #cfd8e3;border-top-color:var(--navy);border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">EXO Advisory</div>
+  <h1 id="hTitle">My Details</h1>
+  <p id="hSub">Keep your personal details up to date</p>
+</header>
+<main id="app"><div class="card center"><span class="spin"></span>Loading…</div></main>
+<div class="foot">EXO uses these details only for team administration and communication.</div>
+
+<script>
+const MD = {
+  exec: "https://script.google.com/macros/s/AKfycbyOumiX0AH99ibVbICVwNd71ijmnsJ_FMNBhetJ2QBPKnqNswVoZKo41DUfdWidqv7k/exec",
+  clientId: "59034813519-lkjpdu54vmkhvrjqccc540v11cm0fghk.apps.googleusercontent.com"
+};
+const FOOD_OPTS = [
+  { k: "Halal", t: "Halal" },
+  { k: "Vegetarian", t: "Vegetarian", n: "No meat or seafood; may eat eggs and dairy" },
+  { k: "Vegan", t: "Vegan", n: "No animal products at all, including eggs, dairy and honey" },
+  { k: "dontEat", t: "Food allergies / don't eat", free: "e.g. peanuts, shellfish, beef" },
+  { k: "No preference", t: "No preference" },
+  { k: "others", t: "Others", free: "Tell us more" }
+];
+const FIELDS = {
+  mobile: { label: "Contact number", form: true },
+  email: { label: "Personal email", form: true },
+  addr: { label: "Residential address", form: true }
+};
+const S = { pass: null, d: null, edit: {}, changes: {}, food: null, foodDirty: false, bd: null, lic: { nameMarital: false, done: false }, gis: null, busy: false };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const RX = { mobile: /^(?:[89]\d{7}|\+\d{7,15})$/, email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, postal: /^\d{6}$/ };
+
+function toast(m) { document.querySelectorAll(".toast").forEach(x => x.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); }
+function api(body, ms = 30000) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  return fetch(MD.exec, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), signal: ctl.signal })
+    .then(r => r.json()).finally(() => clearTimeout(t));
+}
+function screen(html) { $("app").innerHTML = html; window.scrollTo(0, 0); }
+
+/* ---------- sign-in ---------- */
+function loadPass() { try { const j = JSON.parse(localStorage.getItem("md-pass") || "null"); if (j && j.exp - Date.now() > 60000) return j.pass; } catch (e) {} return null; }
+function savePass(p, exp) { try { p ? localStorage.setItem("md-pass", JSON.stringify({ pass: p, exp })) : localStorage.removeItem("md-pass"); } catch (e) {} }
+function loadGis() {
+  if (S.gis) return S.gis;
+  S.gis = new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+    const t = setTimeout(() => no(new Error("timeout")), 10000);
+    s.onload = () => { clearTimeout(t); google.accounts.id.initialize({ client_id: MD.clientId, auto_select: false, itp_support: true, ux_mode: "popup", callback: r => onCredential(r.credential) }); ok(); };
+    s.onerror = () => { clearTimeout(t); no(new Error("blocked")); };
+    document.head.appendChild(s);
+  });
+  S.gis.catch(() => { S.gis = null; });
+  return S.gis;
+}
+function showSignIn(msg) {
+  head("My Details", "Keep your personal details up to date");
+  screen(`<div class="card center"><h2>Sign in to view your details</h2>
+    <p class="muted">${esc(msg || "Use the Google account that has access to the EXO Folder.")}</p>
+    <div id="gbtn"><span class="spin"></span></div></div>`);
+  loadGis().then(() => { const el = $("gbtn"); if (!el) return; el.innerHTML = ""; google.accounts.id.renderButton(el, { theme: "filled_blue", size: "large", shape: "pill", text: "signin_with", width: 260 }); })
+    .catch(() => { const el = $("gbtn"); if (el) el.innerHTML = `<p class="muted">Couldn't load Google sign-in. Check your connection and refresh.</p>`; });
+}
+function onCredential(cred) {
+  screen(`<div class="card center"><span class="spin"></span>Checking your account…</div>`);
+  api({ action: "signin", idToken: cred }).then(r => {
+    if (!r.ok) return showSignIn("That sign-in didn't work. Please try again.");
+    if (r.access === "not_set_up") return notReady(r.email);
+    if (r.access !== "ok") return notListed(r.email);
+    savePass(r.pass, r.exp); S.pass = r.pass; open_();
+  }).catch(() => offline(() => onCredential(cred)));
+}
+function switchBtn() { return `<button class="btn ghost" onclick="switchAccount()">Use a different Google account</button>`; }
+function notListed(email) {
+  savePass(null); S.pass = null;
+  screen(`<div class="card center"><h2>Account not recognised</h2><p class="muted">This page is for EXO FCs. Please sign in with the Google account that has access to the EXO Folder.</p>
+    ${email ? `<div class="who">Signed in as ${esc(email)}</div>` : ""}${switchBtn()}</div>`);
+}
+function notReady(email) {
+  savePass(null); S.pass = null;
+  screen(`<div class="card center"><h2>Your profile isn't set up yet</h2><p class="muted">Welcome to EXO! Your details will appear here once your onboarding is complete. Please check back later.</p>
+    ${email ? `<div class="who">Signed in as ${esc(email)}</div>` : ""}${switchBtn()}</div>`);
+}
+function offline(retry) {
+  screen(`<div class="card center"><h2>Couldn't connect</h2><p class="muted">Check your connection and try again.</p><button class="btn" id="retry">Try again</button></div>`);
+  $("retry").onclick = retry;
+}
+function switchAccount() { savePass(null); S.pass = null; if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); showSignIn(); }
+function head(t, s) { $("hTitle").textContent = t; $("hSub").textContent = s; }
+
+/* ---------- load ---------- */
+function open_() {
+  if (!MD.exec || MD.exec.indexOf("{{") === 0) return screen(`<div class="card center"><h2>Being set up</h2><p class="muted">Please check back soon.</p></div>`);
+  S.pass = S.pass || loadPass();
+  if (!S.pass) return showSignIn();
+  screen(`<div class="card center"><span class="spin"></span>Loading your details…</div>`);
+  api({ action: "load", token: S.pass }).then(r => {
+    if (!r.ok) {
+      if (r.error === "invalid_token") { savePass(null); S.pass = null; return showSignIn("Your sign-in expired. Please sign in again."); }
+      if (r.error === "no_access") return r.access === "not_set_up" ? notReady(r.email) : notListed(r.email);
+      throw new Error(r.error);
+    }
+    S.d = r; S.edit = {}; S.changes = {}; S.bd = null; S.lic = { nameMarital: false, done: false };
+    S.food = JSON.parse(JSON.stringify(r.data.food)); S.foodDirty = false;
+    render();
+  }).catch(() => offline(open_));
+}
+
+/* ---------- helpers ---------- */
+function addrLine(a) {
+  if (!a) return "";
+  const line = [a.block, a.street, a.unit].map(x => String(x || "").trim()).filter(Boolean).join(" ");
+  return a.postal ? (line ? line + " " : "") + "Singapore " + a.postal : line;
+}
+function shown(k) {
+  const d = S.d.data;
+  if (k === "addr") return addrLine(d.addr) || d.addr.full || "";
+  return d[k] || "";
+}
+function pendingOf(field) { return (S.d.pending || []).filter(p => p.field === field || (field === "Residential address" && p.key === "addr")).pop(); }
+const addrKey = s => String(s || "").toLowerCase().replace(/\b(apt|blk|block|singapore)\b/g, " ").replace(/\bs(?=\s*\(?\d{6})/g, " ").split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
+const partsSame = (a, b) => ["block", "street", "unit", "postal"].every(k => String(a[k] || "").trim().toLowerCase() === String(b[k] || "").trim().toLowerCase());
+// a real change of address (needs the finexis form), not just splitting the same address into parts
+function addrMoved(a) { const d = S.d.data.addr; return addrKey(addrLine(a)) !== addrKey(d.split ? d.full : addrLine(d)); }
+function partsHtml(a) {
+  return `<div class="parts"><span>Block / house no.</span><b>${esc(a.block || "–")}</b><span>Street</span><b>${esc(a.street || "–")}</b>
+    <span>Unit</span><b>${esc(a.unit || "–")}</b><span>Postal code</span><b>${esc(a.postal || "–")}</b></div>`;
+}
+function foodText(f) {
+  const parts = ["Halal", "Vegetarian", "Vegan", "No preference"].filter(k => f.picks.indexOf(k) >= 0);
+  if (f.dontEatOn !== false && f.dontEat) parts.push("Don't eat: " + f.dontEat);
+  if (f.othersOn !== false && f.others) parts.push("Others: " + f.others);
+  return parts.join("; ");
+}
+function formNeeded() { return Object.keys(S.changes).filter(k => FIELDS[k] && FIELDS[k].form && (k !== "addr" || addrMoved(S.changes.addr))); }
+function anyChange() { return Object.keys(S.changes).length > 0 || S.foodDirty || S.lic.nameMarital || (S.bd && S.bd.iso); }
+
+/* ---------- render ---------- */
+function render() {
+  const d = S.d, me = d.me;
+  head(me.support ? "Updating for " + me.alias : "Hi " + me.alias + " 👋", me.support ? "You're signed in as support staff" : "Please check your details below");
+  let h = "";
+  if (d.birthday.needed) h += birthdayCard();
+  h += detailsCard();
+  h += foodCard();
+  h += licCard();
+  h += actions();
+  h += `<div class="who center">Signed in as ${esc(me.signedInAs)} · <button class="link" onclick="switchAccount()">Switch account</button></div>`;
+  screen(h);
+  wire();
+}
+function birthdayCard() {
+  const b = S.d.birthday.current || {};
+  const st = S.bd;
+  let inner;
+  if (!st) inner = b.text
+    ? `<p>Is your birthday <b>${esc(b.text)}</b>?</p><div class="pair"><button class="btn ok" onclick="bdYes()">Yes, correct</button><button class="btn ghost" onclick="bdFix()">No, correct it</button></div>`
+    : `<p>We don't have your birthday yet.</p><button class="btn" onclick="bdFix()">Add my birthday</button>`;
+  else if (st.ok) inner = `<p>✅ Birthday <b>${esc(b.text)}</b> confirmed. <button class="link" onclick="bdReset()">Change</button></p>`;
+  else inner = `<label class="muted">Your date of birth</label><input type="date" id="bdIn" value="${esc(st.iso || b.iso || "")}" max="${new Date().toISOString().slice(0, 10)}"><div class="err" id="bdErr"></div>`;
+  return `<div class="card"><h2>One-time check: your birthday <small>(asked only once)</small></h2>${inner}</div>`;
+}
+function detailsCard() {
+  const rows = ["mobile", "email", "addr"].map(k => {
+    const f = FIELDS[k], p = pendingOf(f.label), c = S.changes[k];
+    const cur = shown(k);
+    let val = c ? (k === "addr" ? addrLine(c) : c) : cur;
+    let tag = c ? `<span class="tag new">${k === "addr" && !addrMoved(c) ? "Split updated · will be submitted" : "New · will be submitted"}</span>` : (p ? `<span class="tag pend">Pending review: ${esc(p.value)}</span>` : "");
+    if (k === "addr" && !c && !p && S.d.data.addr.split) tag = `<span class="tag pend">Please check how we split your address. Tap Edit to fix any part.</span>`;
+    const ed = S.edit[k] ? editor(k) : "";
+    const shownVal = k === "addr" && !S.edit[k] && (c || addrLine(S.d.data.addr)) ? partsHtml(c || S.d.data.addr) : `<div class="val ${val ? "" : "empty"}">${esc(val || "Not on record")}</div>`;
+    return `<div class="row"><div class="body"><div class="lbl">${f.label}</div>
+      ${S.edit[k] ? "" : shownVal}${tag}${ed}</div>
+      ${S.edit[k] ? "" : `<button class="edit" data-edit="${k}">✏️ Edit</button>`}</div>`;
+  }).join("");
+  const fx = S.d.data.finexis;
+  return `<div class="card"><h2>My details</h2>${rows}
+    <div class="row"><div class="body"><div class="lbl">finexis email</div><div class="val ${fx ? "" : "empty"}">${esc(fx || "Not on record")}</div><span class="tag lock">Managed by finexis</span></div></div></div>`;
+}
+function editor(k) {
+  const c = S.changes[k], d = S.d.data;
+  if (k === "addr") {
+    const a = c || d.addr;
+    const hint = d.addr.split ? `<div class="muted" style="margin-top:6px">On record: ${esc(d.addr.full)}</div>` : "";
+    return `<div class="ed">${hint}
+      <div class="pair"><div><label>Block / house no.</label><input type="text" id="e_block" value="${esc(a.block)}" autocomplete="off"></div>
+      <div><label>Unit (if any)</label><input type="text" id="e_unit" value="${esc(a.unit)}" placeholder="#12-34" autocomplete="off"></div></div>
+      <label>Street</label><input type="text" id="e_street" value="${esc(a.street)}" autocomplete="off">
+      <label>Postal code</label><input type="tel" inputmode="numeric" maxlength="6" id="e_postal" value="${esc(a.postal)}" autocomplete="off">
+      <div class="err" id="e_err"></div>
+      <div class="acts"><button class="cancel" data-cancel="addr">Cancel</button><button class="save" data-save="addr">Done</button></div></div>`;
+  }
+  const v = c != null ? c : d[k];
+  const type = k === "mobile" ? `type="tel" inputmode="tel"` : `type="email" inputmode="email"`;
+  const hint = k === "mobile" ? "8-digit Singapore mobile, or + country code for overseas" : "";
+  return `<div class="ed"><input ${type} id="e_${k}" value="${esc(v)}" autocomplete="off">${hint ? `<div class="muted" style="font-size:13px;margin-top:4px">${hint}</div>` : ""}
+    <div class="err" id="e_err"></div>
+    <div class="acts"><button class="cancel" data-cancel="${k}">Cancel</button><button class="save" data-save="${k}">Done</button></div></div>`;
+}
+function foodCard() {
+  const f = S.food, p = pendingOf("Food preference");
+  const opts = FOOD_OPTS.map(o => {
+    const free = !!o.free;
+    const on = free ? (o.k === "dontEat" ? (f.dontEatOn != null ? f.dontEatOn : !!f.dontEat) : (f.othersOn != null ? f.othersOn : !!f.others)) : f.picks.indexOf(o.k) >= 0;
+    const txt = o.k === "dontEat" ? f.dontEat : f.others;
+    return `<label class="opt"><input type="checkbox" data-food="${o.k}" ${on ? "checked" : ""}><div style="flex:1"><div class="t">${o.t}</div>${o.n ? `<div class="n">${o.n}</div>` : ""}
+      ${free && on ? `<input type="text" data-foodtxt="${o.k}" value="${esc(txt)}" placeholder="${esc(o.free)}" maxlength="120">` : ""}</div></label>`;
+  }).join("");
+  const open = S.d.foodOpen || S.foodDirty || S.foodOpenNow;
+  return `<div class="card"><details class="food" ${open ? "open" : ""} id="foodBox"><summary>Food preference</summary>
+    <p class="muted" style="margin:8px 0 4px">For team meals and events. Tick all that apply.</p>
+    ${p ? `<span class="tag pend">Pending review: ${esc(p.value)}</span>` : ""}${opts}<div class="err" id="foodErr"></div></details></div>`;
+}
+function licCard() {
+  const need = formNeeded();
+  const list = need.map(k => {
+    const v = k === "addr" ? addrLine(S.changes[k]) : S.changes[k];
+    return `<div class="chg"><div class="body"><b>Change of ${FIELDS[k].label.toLowerCase()}</b>${esc(v)}</div><button class="copy" data-copy="${esc(v)}">Copy</button></div>`;
+  }).join("");
+  const anyForm = need.length || S.lic.nameMarital;
+  return `<div class="card lic"><h2>⚠️ finexis licensing</h2>
+    <p><b>Important:</b> Updating your details here does <b>not</b> update finexis. You must notify finexis of any change to your particulars (e.g. contact number, residential address, personal email, name, marital status) <b>within 7 calendar days</b>. Please submit one Change of Particulars form for each change.</p>
+    ${need.length ? `<label class="tick"><input type="checkbox" checked disabled><span>I need to update finexis licensing on the change of <b>${need.map(k => FIELDS[k].label.toLowerCase()).join(", ")}</b></span></label>${list}` : ""}
+    <label class="tick"><input type="checkbox" id="licNM" ${S.lic.nameMarital ? "checked" : ""}><span>I also have a change of <b>name</b> or <b>marital status</b> to report to finexis</span></label>
+    ${anyForm ? `<a class="form" href="${esc(S.d.formUrl)}" target="_blank" rel="noopener">Open finexis Change of Particulars form ↗</a>
+    <label class="tick"><input type="checkbox" id="licDone" ${S.lic.done ? "checked" : ""}><span>I've submitted the finexis form(s)</span></label>` : ""}</div>`;
+}
+function actions() {
+  const bdWait = S.d.birthday.needed && !S.bd;
+  const editing = Object.keys(S.edit).some(k => S.edit[k]);
+  const ch = anyChange();
+  const label = ch ? "Submit updates" : "✅ All my details are correct";
+  const note = bdWait ? `<p class="muted center" style="margin:6px 0 0">Please answer the birthday check first.</p>` : editing ? `<p class="muted center" style="margin:6px 0 0">Tap Done on the field you're editing first.</p>` : "";
+  return `<button class="btn ${ch ? "" : "ok"}" id="go" ${bdWait || editing ? "disabled" : ""}>${label}</button>${note}`;
+}
+
+/* ---------- interactions ---------- */
+function bdYes() { S.bd = { ok: true }; render(); }
+function bdFix() { S.bd = { ok: false, iso: "" }; render(); const el = $("bdIn"); if (el) el.focus(); }
+function bdReset() { S.bd = null; render(); }
+function wire() {
+  document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { S.edit[b.dataset.edit] = true; render(); const el = document.querySelector(".ed input"); if (el) el.focus(); });
+  document.querySelectorAll("[data-cancel]").forEach(b => b.onclick = () => { S.edit[b.dataset.cancel] = false; render(); });
+  document.querySelectorAll("[data-save]").forEach(b => b.onclick = () => saveField(b.dataset.save));
+  document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy(b.dataset.copy));
+  const nm = $("licNM"); if (nm) nm.onchange = () => { S.lic.nameMarital = nm.checked; render(); };
+  const dn = $("licDone"); if (dn) dn.onchange = () => { S.lic.done = dn.checked; };
+  const bi = $("bdIn"); if (bi) bi.onchange = () => { S.bd.iso = bi.value; };
+  const fb = $("foodBox"); if (fb) fb.ontoggle = () => { S.foodOpenNow = fb.open; };
+  document.querySelectorAll("[data-food]").forEach(c => c.onchange = () => foodToggle(c.dataset.food, c.checked));
+  document.querySelectorAll("[data-foodtxt]").forEach(t => t.oninput = () => { S.food[t.dataset.foodtxt] = t.value; foodMark(); });
+  const go = $("go"); if (go) go.onclick = submit;
+}
+function saveField(k) {
+  const err = $("e_err"), d = S.d.data;
+  if (k === "addr") {
+    const a = { block: $("e_block").value.trim(), street: $("e_street").value.trim(), unit: $("e_unit").value.trim(), postal: $("e_postal").value.trim() };
+    if (!a.block || !a.street) { err.textContent = "Please fill in block/house no. and street."; return; }
+    if (!RX.postal.test(a.postal)) { err.textContent = "Postal code must be 6 digits."; $("e_postal").classList.add("bad"); return; }
+    if (partsSame(a, d.addr)) delete S.changes.addr; else S.changes.addr = a;
+  } else {
+    let v = $("e_" + k).value.trim();
+    if (k === "mobile") v = v.replace(/[\s-]/g, "");
+    if (k === "email") v = v.toLowerCase();
+    if (!RX[k].test(v)) { err.textContent = k === "mobile" ? "Please enter an 8-digit Singapore mobile number (or + country code)." : "Please enter a valid email address."; $("e_" + k).classList.add("bad"); return; }
+    if (v === String(d[k] || "").toLowerCase() || v === d[k]) delete S.changes[k]; else S.changes[k] = v;
+  }
+  S.edit[k] = false; render();
+}
+function foodToggle(k, on) {
+  const f = S.food;
+  if (k === "dontEat") f.dontEatOn = on;
+  else if (k === "others") f.othersOn = on;
+  else {
+    f.picks = f.picks.filter(x => x !== k);
+    if (on) f.picks.push(k);
+  }
+  if (on && k === "No preference") { f.picks = ["No preference"]; f.dontEatOn = false; f.othersOn = false; }
+  if (on && k !== "No preference") f.picks = f.picks.filter(x => x !== "No preference");
+  if (on && k === "Vegetarian") f.picks = f.picks.filter(x => x !== "Vegan");
+  if (on && k === "Vegan") f.picks = f.picks.filter(x => x !== "Vegetarian");
+  S.foodOpenNow = true;
+  foodMark(); render();
+  if (on && (k === "dontEat" || k === "others")) { const t = document.querySelector(`[data-foodtxt="${k}"]`); if (t) t.focus(); }
+}
+function foodMark() {
+  const now = foodText(S.food), was = foodText(S.d.data.food);
+  S.foodDirty = now !== was;
+  const go = $("go"); if (go && !go.disabled) { const ch = anyChange(); go.textContent = ch ? "Submit updates" : "✅ All my details are correct"; go.className = "btn " + (ch ? "" : "ok"); }
+}
+function copy(v) {
+  const done = () => toast("Copied");
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, () => fallbackCopy(v, done)); else fallbackCopy(v, done);
+}
+function fallbackCopy(v, cb) { const t = document.createElement("textarea"); t.value = v; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); cb(); } catch (e) {} t.remove(); }
+
+function submit() {
+  if (S.busy) return;
+  const body = { action: "submit", token: S.pass, changes: {}, finexis: { nameMarital: S.lic.nameMarital, done: S.lic.done } };
+  if (S.d.birthday.needed) {
+    if (S.bd && !S.bd.ok) {
+      const v = ($("bdIn") || {}).value || S.bd.iso;
+      if (!v) { $("bdErr").textContent = "Please pick your date of birth."; return; }
+      body.birthday = { iso: v };
+    } else body.birthday = { ok: true };
+  }
+  Object.keys(S.changes).forEach(k => body.changes[k] = S.changes[k]);
+  // one-line address on record: submitting confirms our 4-part split
+  const da = S.d.data.addr;
+  if (!body.changes.addr && da.split && !pendingOf("Residential address")) {
+    if (!da.block || !da.street || !RX.postal.test(da.postal || "")) {
+      S.edit.addr = true; render();
+      $("e_err").textContent = "Please complete your address (block / house no., street and 6-digit postal code), then tap Done.";
+      $("e_err").scrollIntoView({ block: "center" }); return;
+    }
+    body.changes.addr = { block: da.block, street: da.street, unit: da.unit, postal: da.postal };
+  }
+  if (S.foodDirty) {
+    const f = S.food;
+    if ((f.dontEatOn || (f.dontEatOn == null && f.dontEat)) && !String(f.dontEat || "").trim()) { $("foodErr").textContent = "Please tell us what you don't eat, or untick it."; return; }
+    if ((f.othersOn || (f.othersOn == null && f.others)) && !String(f.others || "").trim()) { $("foodErr").textContent = "Please fill in Others, or untick it."; return; }
+    body.changes.food = { picks: f.picks.slice(), dontEat: f.dontEatOn === false ? "" : f.dontEat || "", others: f.othersOn === false ? "" : f.others || "", dontEatOn: f.dontEatOn !== false && !!(f.dontEatOn || f.dontEat), othersOn: f.othersOn !== false && !!(f.othersOn || f.others) };
+  }
+  body.confirmAll = !anyChange();
+  S.busy = true;
+  const go = $("go"); go.disabled = true; go.innerHTML = `<span class="spin"></span>Saving…`;
+  api(body).then(r => {
+    S.busy = false;
+    if (!r.ok) {
+      if (r.error === "invalid_token") { savePass(null); S.pass = null; return showSignIn("Your sign-in expired. Please sign in again; your edits weren't saved."); }
+      toast(r.error === "invalid" ? "Please check: " + (r.fields || []).join(", ") : "Couldn't save. Please try again.");
+      go.disabled = false; go.textContent = "Try again"; return;
+    }
+    thanks(r, body);
+  }).catch(() => { S.busy = false; go.disabled = false; go.textContent = "Try again"; toast("Couldn't reach the server. Please try again."); });
+}
+function thanks(r, body) {
+  const saved = r.saved || [];
+  const forms = saved.filter(s => s.form);
+  const changed = saved.filter(s => s.field !== "Birthday");
+  head("Thank you, " + S.d.me.alias + "!", changed.length ? "Your updates have been received" : "Your details are confirmed");
+  let h = `<div class="card center"><div style="font-size:42px">✅</div><h2>${changed.length ? "Updates received" : "All confirmed"}</h2>
+    <p class="muted">${changed.length ? "The EXO Core Team will review and update your record. You'll see them marked “Pending review” here until then." : "Thanks for checking. Come back to this same link any time your details change."}</p>`;
+  if (changed.length) h += `<ul class="done-list" style="text-align:left">${changed.map(s => `<li><b>${esc(s.field)}:</b> ${esc(s.value)}</li>`).join("")}</ul>`;
+  h += `</div>`;
+  if (forms.length && !body.finexis.done) {
+    h += `<div class="card lic"><h2>⚠️ Don't forget finexis</h2><p>Please submit the finexis Change of Particulars form <b>within 7 calendar days</b> (one form for each change).</p>
+      <a class="form" href="${esc(S.d.formUrl)}" target="_blank" rel="noopener">Open finexis Change of Particulars form ↗</a></div>`;
+  }
+  h += `<button class="btn ghost" onclick="open_()">Back to my details</button>`;
+  screen(h);
+}
+
+open_();
+</script>
+</body>
+</html>
