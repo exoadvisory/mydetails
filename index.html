@@ -63,6 +63,7 @@ details.food[open] summary::after{content:"－"}
 .lic p{margin:0 0 10px;font-size:14px}
 .chg{background:#fff;border-radius:10px;padding:10px 12px;margin:8px 0;display:flex;gap:10px;align-items:center}
 .chg .body{flex:1;min-width:0;font-size:14px}.chg b{display:block}
+.note{background:#fff7e0;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:6px 0 4px}
 .acts2{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}.edit.on{background:#fde8e6;color:var(--err)}
 .copy{background:#eef2f7;color:var(--navy);padding:6px 10px;font-size:13px;font-weight:700}
 .tick{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;font-size:14px}
@@ -113,6 +114,7 @@ const RX = { mobile: /^(?:[89]\d{7}|\+\d{7,15})$/, email: /^[^\s@]+@[^\s@]+\.[^\
 function toast(m) { document.querySelectorAll(".toast").forEach(x => x.remove()); const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2400); }
 function api(body, ms = 30000) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  if (S.as && body.action !== "signin") body.as = S.as;
   return fetch(MD.exec, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), signal: ctl.signal })
     .then(r => r.json()).finally(() => clearTimeout(t));
 }
@@ -180,7 +182,7 @@ function open_() {
       if (r.error === "no_access") return r.access === "not_set_up" ? notReady(r.email) : notListed(r.email);
       throw new Error(r.error);
     }
-    S.d = r; S.edit = {}; S.changes = {}; S.acct = {}; S.acctNew = {}; S.addPA = []; S.addEXO = []; S.bd = null; S.lic = { nameMarital: false, done: false }; S.licOpen = false;
+    S.d = r; S.edit = {}; S.changes = {}; S.acct = {}; S.ownNew = ""; S.addPA = []; S.bd = null; S.lic = { nameMarital: false, done: false }; S.licOpen = false;
     S.food = JSON.parse(JSON.stringify(r.data.food)); S.foodDirty = false;
     render();
   }).catch(() => offline(open_));
@@ -218,13 +220,14 @@ function foodText(f) {
   return parts.join("; ");
 }
 function formNeeded() { return Object.keys(S.changes).filter(k => FIELDS[k] && FIELDS[k].form && (k !== "addr" || addrMoved(S.changes.addr))); }
-function anyChange() { return Object.keys(S.changes).length > 0 || Object.keys(S.acct || {}).length > 0 || (S.addPA || []).length > 0 || (S.addEXO || []).length > 0 || S.foodDirty || S.lic.nameMarital || (S.bd && S.bd.iso); }
+function anyChange() { return Object.keys(S.changes).length > 0 || Object.keys(S.acct || {}).length > 0 || (S.addPA || []).length > 0 || !!(S.ownNew || "").trim() || S.foodDirty || S.lic.nameMarital || (S.bd && S.bd.iso); }
 
 /* ---------- render ---------- */
 function render() {
   const d = S.d, me = d.me;
-  head(me.support ? "Updating for " + me.alias : "Hi " + me.alias + " 👋", me.support ? "You're signed in as support staff" : "Please check your details below");
+  head(me.support ? "Updating for " + me.alias : "Hi " + me.alias + " 👋", me.support ? "You're signed in as their PA" : "Please check your details below");
   let h = "";
+  if ((me.others || []).length) h += `<p class="muted center">Also helping: ${me.others.map(o => `<button class="link" data-as="${esc(o.name)}">${esc(o.alias)}</button>`).join(" · ")}</p>`;
   if (d.birthday.needed) h += birthdayCard();
   h += detailsCard();
   h += accountsCard();
@@ -247,8 +250,14 @@ function birthdayCard() {
   return `<div class="card"><h2>One-time check: your birthday <small>(asked only once)</small></h2>${inner}</div>`;
 }
 function knownAcct(v) {
-  return (S.d.accounts || []).some(a => a.email === v) || S.addPA.indexOf(v) >= 0 || S.addEXO.indexOf(v) >= 0
-    || Object.values(S.acctNew).some(x => x.trim().toLowerCase() === v) || (S.d.pending || []).some(x => x.data && (x.data.email === v || x.data.replace === v));
+  return (S.d.accounts || []).some(a => a.email === v) || S.addPA.indexOf(v) >= 0 || (S.ownNew || "").trim().toLowerCase() === v
+    || (S.d.pending || []).some(x => x.data && x.data.email === v);
+}
+function ownState() {
+  const pend = S.d.pending || [], own = (S.d.accounts || []).filter(a => a.type !== "PA");
+  const kept = own.filter(a => !S.acct[a.email] && !pend.some(x => x.key === "acct:" + a.email)).length;
+  const adding = pend.some(x => String(x.key).indexOf("addexo:") === 0);
+  return { own, kept, adding, needNew: kept === 0 && !adding };
 }
 function accountsCard() {
   const acc = S.d.accounts || [], me = S.d.me.signedInAs, pend = S.d.pending || [];
@@ -257,32 +266,27 @@ function accountsCard() {
   const rowOf = a => {
     const k = "acct:" + a.email, p = pendOf(k), m = S.acct[a.email];
     const btn = (why, t) => `<button class="edit${m === why ? " on" : ""}" data-acct="${esc(a.email)}" data-why="${why}">${m === why ? "✓ " : ""}${t}</button>`;
-    const rp = p && p.data && p.data.replace;
-    let extra = "";
-    if (p) extra = `<span class="tag pend">${rp ? "Change to " + esc(rp) + " pending review" : "Removal pending review"}</span>${cancel(k)}`;
-    else {
-      extra = `<div class="acts2">${btn("unused", "Not in use for EXO access")}${btn("notmine", "Not mine")}</div>`;
-      if (m) extra += `<span class="tag new">Will be removed from EXO Folder after review</span>
-        <input type="email" class="rpIn" data-rp="${esc(a.email)}" value="${esc(S.acctNew[a.email] || "")}" placeholder="New account to use instead (optional)" autocomplete="off" style="margin-top:8px">`;
-    }
+    const extra = p ? `<span class="tag pend">Removal pending review</span>${cancel(k)}`
+      : `<div class="acts2">${btn("unused", "Not in use for EXO access")}${btn("notmine", "Not mine")}</div>${m ? `<span class="tag new">Access will be removed after review</span>` : ""}`;
     return `<div class="row"><div class="body"><div class="val">${esc(a.email)}</div>
       ${a.email === me ? `<span class="tag lock">You're signed in with this</span> ` : ""}${extra}</div></div>`;
   };
-  const sect = (type, title, note, list, prefix, inId, label) => {
-    const mineList = acc.filter(a => a.type === type);
-    const pAdds = pend.filter(x => String(x.key).indexOf(prefix) === 0);
-    return `<div class="lbl" style="margin-top:12px">${title}</div><div class="muted" style="font-size:13px">${note}</div>
-      ${mineList.length ? mineList.map(rowOf).join("") : `<div class="val empty">None on record</div>`}
-      ${pAdds.map(x => `<div class="row"><div class="body"><div class="val">${esc(x.data && x.data.email || "")}</div><span class="tag pend">Adding · pending review</span>${cancel(x.key)}</div></div>`).join("")}
-      ${list.map((e, i) => `<div class="chg"><div class="body"><b>New account</b>${esc(e)}</div><button class="copy" data-unadd="${inId}:${i}">Remove</button></div>`).join("")}
-      <div class="pair" style="margin-top:8px"><input type="email" id="${inId}" placeholder="${label}" autocomplete="off"><button class="edit" data-add="${inId}" style="flex:0 0 auto">Add</button></div>
-      <div class="err" id="${inId}Err"></div>`;
-  };
-  return `<div class="card"><h2>Google accounts with EXO access</h2>
-    ${sect("EXO resources", "Google account for EXO resources (e.g. EXO Folder)", "Your own Google account(s) used to open EXO resources.", S.addEXO, "addexo:", "exoIn", "Add another account")}
-    ${sect("PA", "Google account(s) for PA", "Accounts your PA uses for EXO resources (e.g. your office account).", S.addPA, "addpa:", "paIn", "Add a PA account")}
-    <div class="err" id="acctErr"></div>
-    <p class="muted" style="font-size:12.5px;margin:10px 0 0">“Not in use for EXO access” or “Not mine” removes the account from the EXO Folder once the CE team has reviewed it.</p></div>`;
+  const pendAdds = prefix => pend.filter(x => String(x.key).indexOf(prefix) === 0)
+    .map(x => `<div class="row"><div class="body"><div class="val">${esc(x.data && x.data.email || "")}</div><span class="tag pend">Adding · pending review</span>${cancel(x.key)}</div></div>`).join("");
+  const o = ownState(), pa = acc.filter(a => a.type === "PA");
+  const prompt = o.kept >= 2 ? `<div class="note">You have ${o.kept} Google accounts with EXO access. Please keep only the one you use, and mark the others “Not in use for EXO access” or “Not mine”.</div>` : "";
+  const ownBox = o.needNew ? `<label class="muted" style="display:block;margin-top:10px">${o.own.length ? "Which Google account will you use for EXO from now on?" : "Your Google account for EXO access"}</label>
+      <input type="email" id="ownIn" value="${esc(S.ownNew)}" placeholder="name@gmail.com" autocomplete="off"><div class="err" id="ownErr"></div>` : "";
+  return `<div class="card"><h2>Your own access</h2>${prompt}
+    ${o.own.length ? o.own.map(rowOf).join("") : `<div class="val empty">None on record</div>`}
+    ${pendAdds("addexo:")}${ownBox}
+    <h2 style="margin-top:18px">PA access</h2>
+    ${pa.length ? pa.map(rowOf).join("") : `<div class="val empty">None on record</div>`}
+    ${pendAdds("addpa:")}
+    ${S.addPA.map((e, i) => `<div class="chg"><div class="body"><b>New PA account</b>${esc(e)}</div><button class="copy" data-unadd="${i}">Remove</button></div>`).join("")}
+    <div class="pair" style="margin-top:8px"><input type="email" id="paIn" placeholder="Add a PA account" autocomplete="off"><button class="edit" data-add="paIn" style="flex:0 0 auto">Add</button></div>
+    <div class="err" id="paInErr"></div>
+    <p class="muted" style="font-size:12.5px;margin:10px 0 0">Removals and new accounts take effect once the CE team has reviewed them.</p></div>`;
 }
 function detailsCard() {
   const rows = ["mobile", "email", "addr"].map(k => {
@@ -367,16 +371,16 @@ function bdYes() { S.bd = { ok: true }; render(); }
 function bdFix() { S.bd = { ok: false, iso: "" }; render(); const el = $("bdIn"); if (el) el.focus(); }
 function bdReset() { S.bd = null; render(); }
 function wire() {
-  document.querySelectorAll("[data-acct]").forEach(b => b.onclick = () => { const e = b.dataset.acct, w = b.dataset.why; if (S.acct[e] === w) { delete S.acct[e]; delete S.acctNew[e]; } else S.acct[e] = w; render(); });
-  document.querySelectorAll("[data-rp]").forEach(x => x.oninput = () => { S.acctNew[x.dataset.rp] = x.value; });
-  const listOf = id => id === "paIn" ? S.addPA : S.addEXO;
-  document.querySelectorAll("[data-unadd]").forEach(b => b.onclick = () => { const [id, i] = b.dataset.unadd.split(":"); listOf(id).splice(+i, 1); render(); });
+  document.querySelectorAll("[data-acct]").forEach(b => b.onclick = () => { const e = b.dataset.acct, w = b.dataset.why; if (S.acct[e] === w) delete S.acct[e]; else S.acct[e] = w; if (!ownState().needNew) S.ownNew = ""; render(); });
+  const oi = $("ownIn"); if (oi) oi.oninput = () => { S.ownNew = oi.value; };
+  document.querySelectorAll("[data-unadd]").forEach(b => b.onclick = () => { S.addPA.splice(+b.dataset.unadd, 1); render(); });
   document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
-    const id = b.dataset.add, v = $(id).value.trim().toLowerCase(), err = $(id + "Err");
+    const v = $("paIn").value.trim().toLowerCase(), err = $("paInErr");
     if (!RX.email.test(v)) { err.textContent = "Please enter a valid email address."; return; }
     if (knownAcct(v)) { err.textContent = "That account is already listed."; return; }
-    listOf(id).push(v); render();
+    S.addPA.push(v); render();
   });
+  document.querySelectorAll("[data-as]").forEach(b => b.onclick = () => { S.as = b.dataset.as; open_(); });
   document.querySelectorAll("[data-creq]").forEach(b => b.onclick = () => {
     if (S.busy) return; S.busy = true; b.textContent = "Cancelling…";
     api({ action: "cancel", token: S.pass, key: b.dataset.creq }).then(r => {
@@ -452,13 +456,14 @@ function submit() {
     } else body.birthday = { ok: true };
   }
   Object.keys(S.changes).forEach(k => body.changes[k] = S.changes[k]);
-  if (Object.keys(S.acct).length) {
-    const bad = Object.keys(S.acct).find(e => { const v = (S.acctNew[e] || "").trim().toLowerCase(); return v && (!RX.email.test(v) || v === e || (S.d.accounts || []).some(a => a.email === v)); });
-    if (bad) { $("acctErr").textContent = "Please check the new account entered for " + bad + "."; $("acctErr").scrollIntoView({ block: "center" }); return; }
-    body.changes.acct = Object.keys(S.acct).map(e => ({ email: e, why: S.acct[e], replace: (S.acctNew[e] || "").trim().toLowerCase() }));
-  }
+  if (Object.keys(S.acct).length) body.changes.acct = Object.keys(S.acct).map(e => ({ email: e, why: S.acct[e] }));
   if (S.addPA.length) body.changes.addPA = S.addPA.slice();
-  if (S.addEXO.length) body.changes.addEXO = S.addEXO.slice();
+  const os = ownState(), on = (S.ownNew || "").trim().toLowerCase();
+  if (os.needNew && (on || os.own.length)) {
+    const bad = !RX.email.test(on) ? "Please enter the Google account you'll use for EXO from now on." : ((S.d.accounts || []).some(a => a.email === on) || S.addPA.indexOf(on) >= 0) ? "That account is already listed." : "";
+    if (bad) { $("ownErr").textContent = bad; $("ownIn").scrollIntoView({ block: "center" }); return; }
+    body.changes.addEXO = [on];
+  }
   // one-line address on record: submitting confirms our 4-part split
   const da = S.d.data.addr;
   if (!body.changes.addr && da.split && !pendingOf("Residential address")) {
