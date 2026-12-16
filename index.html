@@ -168,7 +168,7 @@ function offline(retry) {
   screen(`<div class="card center"><h2>Couldn't connect</h2><p class="muted">Check your connection and try again.</p><button class="btn" id="retry">Try again</button></div>`);
   $("retry").onclick = retry;
 }
-function switchAccount() { savePass(null); S.pass = null; if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); showSignIn(); }
+function switchAccount() { savePass(null); S.pass = null; S.as = ""; if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); showSignIn(); }
 function head(t, s) { $("hTitle").textContent = t; $("hSub").textContent = s; }
 
 /* ---------- load ---------- */
@@ -224,11 +224,19 @@ function formNeeded() { return Object.keys(S.changes).filter(k => FIELDS[k] && F
 function anyChange() { return Object.keys(S.changes).length > 0 || Object.keys(S.acct || {}).length > 0 || (S.addPA || []).length > 0 || !!(S.ownNew || "").trim() || S.foodDirty || S.lic.nameMarital || (S.bd && S.bd.iso); }
 
 /* ---------- render ---------- */
+function coreCard(me) {
+  const opts = (me.everyone || []).map(p => `<option value="${esc(p.alias + " · " + p.name)}">`).join("");
+  return `<div class="card"><h2>Fill in for an FC</h2>
+    <input type="text" id="coreAs" list="coreList" placeholder="Type a name" autocomplete="off"><datalist id="coreList">${opts}</datalist>
+    <div class="err" id="coreErr"></div>
+    ${me.core ? `<p class="muted" style="margin:8px 0 0">Now showing ${esc(me.alias)}'s details. <button class="link" data-as="">Back to my own details</button></p>` : ""}</div>`;
+}
 function render() {
   const d = S.d, me = d.me;
-  head(me.support ? "Updating for " + me.alias : "Hi " + me.alias + " 👋", me.support ? "You're signed in as their PA" : "Please check your details below");
+  head(me.core ? "Filling in for " + me.alias : me.support ? "Updating for " + me.alias : "Hi " + me.alias + " 👋", me.core ? "Changes are marked “By: Core” for review" : me.support ? "You're signed in as their PA" : "Please check your details below");
   let h = "";
   if ((me.others || []).length) h += `<p class="muted center">Also helping: ${me.others.map(o => `<button class="link" data-as="${esc(o.name)}">${esc(o.alias)}</button>`).join(" · ")}</p>`;
+  if (me.coreFill) h += coreCard(me);
   if (d.birthday.needed) h += birthdayCard();
   h += detailsCard();
   h += accountsCard();
@@ -383,6 +391,13 @@ function wire() {
     S.addPA.push(v); render();
   });
   document.querySelectorAll("[data-as]").forEach(b => b.onclick = () => { S.as = b.dataset.as; open_(); });
+  const ca = $("coreAs");
+  if (ca) ca.onchange = () => {
+    const v = ca.value.trim().toLowerCase(), all = S.d.me.everyone || [];
+    const p = all.find(x => (x.alias + " · " + x.name).toLowerCase() === v) || all.find(x => x.name.toLowerCase() === v) || (all.filter(x => x.alias.toLowerCase() === v).length === 1 ? all.find(x => x.alias.toLowerCase() === v) : null);
+    if (!p) { $("coreErr").textContent = "Pick a name from the list."; return; }
+    S.as = p.name; open_();
+  };
   document.querySelectorAll("[data-creq]").forEach(b => b.onclick = () => {
     if (S.busy) return; S.busy = true; b.textContent = "Cancelling…";
     api({ action: "cancel", token: S.pass, key: b.dataset.creq }).then(r => {
